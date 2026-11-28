@@ -47,6 +47,7 @@ main{padding:18px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{font:700 22px Cinzel,serif;min-height:58px;background:linear-gradient(160deg,#16295e,#0b1632);color:#f1d778;border:1px solid #2c4282}
 .tile:hover{border-color:var(--gold)}
+.tile.locked{opacity:.35;cursor:not-allowed}.lockcol{opacity:.75}.lockmsg{color:var(--bad)}
 .tile.used{background:transparent;color:var(--mute);border-style:dashed;text-decoration:line-through;cursor:default}
 .ov{position:fixed;inset:0;background:color-mix(in srgb,#050b1c 88%,transparent);display:none;place-items:center;padding:16px;z-index:9}
 .ov.show{display:grid}
@@ -69,6 +70,7 @@ main{padding:18px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
 .who{color:#c8cfe3;font-size:15px}
 .sheet{color:#f4ecd8}.sheet h3{color:#f1d778;margin:22px 0 6px}.sheet ol{padding-left:22px}.sheet li{margin:6px 0}.sheet .a{color:#c8cfe3}
 .blank{color:#f1d778;letter-spacing:.05em}
+.worth{color:#f1d778;font-weight:700;font-size:18px}
 .final li{font-size:22px;margin:8px 0}
 .swap{text-align:center}.swap h2{color:#f1d778;font-size:clamp(30px,5vw,52px);margin:0 0 8px}.burst{font-size:64px;line-height:1;color:#f1d778;animation:spin .8s ease}
 .swapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.swapgrid button{min-height:84px;font-size:18px}.swapgrid span{font-weight:500;font-size:15px}
@@ -130,34 +132,44 @@ const CATS=[
 [8,["I was a man subject to like passions as you are.","I prayed earnestly, and no rain fell for three years and six months.","I prayed again, and the heaven gave rain.","I called down fire on Mount Carmel and was taken up in a whirlwind."],"Elijah (James 5:17–18)"],
 [9,["My father was Shaphat, and I was ploughing when I was called.","I was introduced to three kings by the service I had rendered.","I asked for a double portion of my master’s spirit.","I poured water on the hands of Elijah."],"Elisha (2 Kings 2:9; 3:11)"],
 [12,["Salvation came to my whole household in one day.","I promised to give half of my goods to the poor.","I was a rich chief tax collector, and a short man.","I climbed a sycomore tree to see Jesus."],"Zacchaeus (Luke 19:1–9)"],
-[12,["I went up to the temple to pray at the same time as a proud religious man.","I stood afar off and would not even lift my eyes to heaven.","I cried, “God be merciful to me a sinner.”","I went home justified, and the Pharisee did not."],"The Publican (Luke 18:9–14)"],
+[12,["I left home with everything my father gave me.","I wasted it all with riotous living in a far country.","I was so hungry I would have eaten the pigs’ food.","I came home saying, “I am no more worthy to be called thy son,” and my father ran to hug me."],"The Prodigal Son (Luke 15:11–32)"],
 [12,["I was a great woman who lived in Shunem.","I persuaded a man of God to eat bread at my house.","I had a little chamber built on the wall for him.","Through my kindness, Elisha promised me a son."],"The Shunammite woman (2 Kings 4:8–16)"],
 [8,["I was a soldier with men under my authority.","My servant lay at home sick of the palsy.","I said I was not worthy for Jesus to come under my roof.","I said, “Speak the word only, and my servant shall be healed.”"],"The Centurion (Matthew 8:5–13)"],
-[12,["I was a king, but I was not too proud to repent.","A prophet told me a story about a poor man’s lamb.","I wrote, “The sacrifices of God are a broken spirit.”","As a shepherd boy, I killed Goliath."],"King David (2 Samuel 12; Psalm 51)"]]},
+[12,["I was a king, but I was not too proud to repent.","A prophet told me a story about a poor man’s lamb.","I wrote, “The sacrifices of God are a broken spirit.”","As a shepherd boy, I killed Goliath."],"King David (2 Samuel 12; Psalm 51)"],
+[10,["My master put everything in his house into my hands.","I ran from my master’s wife and left my garment behind.","In prison I interpreted the dreams of a butler and a baker.","My father gave me a coat of many colours."],"Joseph (Genesis 37–41)"],
+[3,["I was a man of great authority under Candace, queen of my people.","I was reading the prophet Esaias as I rode in my chariot.","A man ran up and asked me, “Understandest thou what thou readest?”","I said, “See, here is water; what doth hinder me to be baptized?”"],"The Ethiopian eunuch (Acts 8:26–39)"],
+[8,["My rival provoked me sore, year after year.","I prayed so earnestly that the priest thought I was drunk.","I vowed that if God gave me a son, I would give him back to the Lord.","My son was the prophet Samuel."],"Hannah (1 Samuel 1)"],
+[6,["My rod budded, blossomed and yielded almonds.","I was the first high priest of Israel.","I made a golden calf while my brother was on the mountain.","I was Moses’ brother, and I spoke for him before Pharaoh."],"Aaron (Exodus 4; 32; Numbers 17)"]]},
 {id:"court",name:"The Bible Courtroom",short:"Court",secs:120,blurb:"Agree or disagree? Defend it with Scripture. 1 min to prepare, 1 min to plead.",items:[
 [3,"“Water baptism is what saves a person.”","DISAGREE. Baptism is the outward response to an inward, saving faith. The thief on the cross was saved without it (Luke 23:39–43). Salvation is by grace through faith (Ephesians 2:8–9)."],
 [6,"“Every believer can go to God directly, without needing a pastor to pray for them.”","AGREE. Every believer is part of “a royal priesthood” (1 Peter 2:9) and can come boldly to the throne of grace (Hebrews 4:16). We still pray for one another (1 Timothy 2:1)."],
-[11,"“As long as I do my church work well, my motive does not matter.”","DISAGREE. The hireling and the shepherd may do the same work; the difference is the heart (John 10:12–13). Serve “not for filthy lucre, but of a ready mind” (1 Peter 5:2)."],
+[11,"“As long as I do my church work well, my motivation does not matter.”","DISAGREE. The hireling and the shepherd may do the same work; the difference is the heart (John 10:12–13). Serve “not for filthy lucre, but of a ready mind” (1 Peter 5:2)."],
 [1,"“God is too great to be concerned with my small daily problems.”","DISAGREE. God knows our sitting down and rising up (Psalm 139:1–3), sees suffering and acts (Exodus 3:7–8), and is with us always (Matthew 28:20)."],
 [2,"“Since I am covered by the blood of Jesus, how I live no longer matters.”","DISAGREE. We are servants of whom we obey (Romans 6:16–18), and sin separates us from God (Isaiah 59:1–2). God calls us to be sanctified wholly (1 Thessalonians 5:23)."],
 [7,"“Under grace, I don’t need fixed habits of prayer, fasting or Bible study.”","DISAGREE. The early church continued steadfastly in doctrine and prayers (Acts 2:42). Godliness is profitable unto all things (1 Timothy 4:8)."],
 [9,"“Whatever my job, if I do it heartily as unto the Lord, it counts as service to God.”","AGREE. “Whatsoever ye do, do it heartily, as to the Lord… for ye serve the Lord Christ” (Colossians 3:23–24)."],
-[12,"“A humble Christian should never admit to having gifts or abilities.”","DISAGREE (with care). The poor in spirit know their ability comes from God (1 Corinthians 15:10), and gifts must be used to glorify Him (1 Peter 4:10–11). Humility means not boasting, not burying gifts."]]},
-{id:"tf",name:"True or False",short:"T/F",secs:20,blurb:"Quick fire, with a few traps. Host reads the reason after.",items:[
-[5,"Angels know the day and hour of Christ’s return.","FALSE. No one knows, “no, not the angels of heaven” (Matthew 24:36)."],
-[5,"The seraphim that Isaiah saw each had six wings.","TRUE. “Each one had six wings” (Isaiah 6:2)."],
-[3,"About five thousand people were added to the church on the day of Pentecost.","FALSE. It was about three thousand souls (Acts 2:41)."],
-[1,"Jesus, “Immanuel”, is the greatest expression of God being near to us.","TRUE. Immanuel means “God with us” (Matthew 1:23; John 1:14)."],
-[1,"“Immanence” means God is far above and separate from His creation.","FALSE. That is transcendence. Immanence is God’s nearness and involvement (Jeremiah 23:23)."],
-[6,"A believer’s priesthood comes through the tribe of Levi.","FALSE. It comes through Christ our High Priest (Hebrews 7:11–12; Revelation 1:5–6)."],
-[8,"An unforgiving attitude can hinder our prayers.","TRUE. “When ye stand praying, forgive” (Mark 11:25)."],
-[9,"Elisha poured water on the hands of Moses.","FALSE. He poured water on the hands of Elijah (2 Kings 3:11)."],
-[10,"The one-talent servant was punished because he stole his master’s money.","FALSE. He hid it in the earth out of fear (Matthew 25:25–26)."],
-[11,"The hireling flees because he cares not for the sheep.","TRUE. “The hireling fleeth, because he is an hireling, and careth not for the sheep” (John 10:13)."],
-[12,"In Jesus’ parable, the Publican, not the Pharisee, went home justified.","TRUE. “This man went down to his house justified rather than the other” (Luke 18:14)."],
-[4,"Paul prayed that God would sanctify believers’ whole spirit, soul and body.","TRUE. 1 Thessalonians 5:23."]]}];
+[12,"“A humble Christian should never admit to having gifts or abilities.”","DISAGREE (with care). The poor in spirit know their ability comes from God (1 Corinthians 15:10), and gifts must be used to glorify Him (1 Peter 4:10–11). Humility means not boasting, not burying gifts."],
+[4,"“Once I am saved, I am fully sanctified and cannot grow any more in holiness.”","DISAGREE. Sanctification is a continuing work: “perfecting holiness in the fear of God” (2 Corinthians 7:1). We are to “grow in grace” (2 Peter 3:18), and even Paul said, “I press toward the mark” (Philippians 3:12–14)."],
+[5,"“God still sends angels to protect His people today.”","AGREE. “He shall give his angels charge over thee” (Psalm 91:11). Angels are “ministering spirits, sent forth to minister” to the heirs of salvation (Hebrews 1:14; Psalm 34:7)."],
+[8,"“God already knows what I need, so there is no point in praying.”","DISAGREE. Jesus said the Father knows what we need, then said, “After this manner therefore pray ye” (Matthew 6:8–9). “Men ought always to pray, and not to faint” (Luke 18:1; Philippians 4:6)."],
+[10,"“My money is my own, so how I spend it is nobody else’s business.”","DISAGREE. “The silver is mine, and the gold is mine, saith the LORD” (Haggai 2:8; Psalm 24:1). We are stewards who must be found faithful (1 Corinthians 4:2; Luke 16:11–12)."]]},
+{id:"tf",name:"True or False",short:"T/F",secs:20,blurb:"Tricky details. Listen to every word before you answer.",items:[
+[5,"Scripture calls Michael an archangel.","TRUE. “Michael the archangel” (Jude 9)."],
+[5,"Jesus said the angels of God in heaven marry, just as people do.","FALSE. “They neither marry, nor are given in marriage, but are as the angels of God in heaven” (Matthew 22:30)."],
+[3,"Jesus was baptised in the Sea of Galilee.","FALSE. He was baptised by John in the River Jordan (Matthew 3:13)."],
+[3,"Jesus Himself baptised people with water during His ministry.","FALSE. “Jesus himself baptized not, but his disciples” (John 4:2)."],
+[2,"Hebrews says that without shedding of blood there is no remission.","TRUE. Hebrews 9:22."],
+[2,"At the Passover, the lamb’s blood was put on the side posts and upper door post of the house.","TRUE. Exodus 12:7."],
+[6,"In the Old Testament, the priests came from the tribe of Judah.","FALSE. They came from the tribe of Levi, through Aaron (Numbers 3:3; Hebrews 7:14)."],
+[6,"Jesus is called an high priest after the order of Melchisedec.","TRUE. Hebrews 5:10."],
+[7,"Jesus said some kinds of evil spirits go out only by prayer and fasting.","TRUE. “Howbeit this kind goeth not out but by prayer and fasting” (Matthew 17:21)."],
+[8,"Daniel prayed three times a day with his windows open toward Jerusalem.","TRUE. Daniel 6:10."],
+[9,"Elisha was ploughing with twelve yoke of oxen when Elijah called him.","TRUE. 1 Kings 19:19."],
+[10,"In the parable of the talents, the servant with two talents gained three more.","FALSE. He “gained other two” (Matthew 25:17)."],
+[11,"Jesus said the hireling owns the sheep but does not care for them.","FALSE. The hireling is the one “whose own the sheep are not” (John 10:12)."],
+[12,"Zacchaeus promised to give all of his goods to the poor.","FALSE. He promised “the half of my goods” (Luke 19:8)."]]}];
 
-const KEY="doa-review-v5";
+const KEY="doa-review-v6";
 const SWAPS_PER_CAT=2;
 function pickSwaps(){const o={};CATS.forEach(c=>{const idx=[...c.items.keys()];for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}idx.slice(0,SWAPS_PER_CAT).forEach(k=>o[c.id+k]=1)});return o}
 const fresh=()=>({names:["Team Bereans","Team Overcomers","Team Stewards","Team Eagles"],score:[0,0,0,0],did:[[],[],[],[]],used:{},cur:0,turns:0,clock:1800,log:[],swaps:pickSwaps()});
@@ -180,7 +192,8 @@ function renderTeams(){
     `Round <b>${round}</b> of 4 · Turn ${S.turns+1} of 16 · <b>${esc(S.names[S.cur])}</b> to choose${left.length?" from: "+left.join(", "):""}`;
 }
 function renderBoard(){
-  $("board").innerHTML=CATS.map(c=>`<div class="col"><h2>${c.name}</h2><p>${c.blurb}</p><div class="tiles">${c.items.map((_,k)=>{const u=S.used[c.id+k]!==undefined;const sw=u&&S.swaps[c.id+k];return `<button class="tile${u?" used":""}${sw?" sw":""}" data-c="${c.id}" data-k="${k}" ${u?"disabled":""} aria-label="${c.name} ${k+1}">${k+1}${sw?" ⇄":""}</button>`}).join("")}</div></div>`).join("");
+  const done=S.turns<16?S.did[S.cur]:[];
+  $("board").innerHTML=CATS.map(c=>{const lk=done.includes(c.id);return `<div class="col${lk?" lockcol":""}"><h2>${c.name}</h2><p>${lk?`<b class="lockmsg">Locked for ${esc(S.names[S.cur])}: already played</b>`:c.blurb}</p><div class="tiles">${c.items.map((_,k)=>{const u=S.used[c.id+k]!==undefined;const sw=u&&S.swaps[c.id+k];return `<button class="tile${u?" used":""}${sw?" sw":""}${lk&&!u?" locked":""}" data-c="${c.id}" data-k="${k}" ${u||lk?"disabled":""} aria-label="${c.name} ${k+1}">${k+1}${sw?" ⇄":""}</button>`}).join("")}</div></div>`}).join("");
 }
 function render(){renderTeams();renderBoard();save()}
 
@@ -191,19 +204,21 @@ function openQ(cid,k){
   const c=CATS.find(x=>x.id===cid),it=c.items[k];open={c,k};clueN=1;left=c.secs;
   let body="";
   if(cid==="verse")body=`<div class="q"><em>${it[1]}</em><br>“${it[2]} <span class=\"blank\">______</span>${it[4]}”</div>`;
-  if(cid==="who")body=`<div class="q">Who am I?</div><ol class="clues" id="clues"></ol><div class="row"><button id="bClue">Next clue</button></div>`;
+  if(cid==="who")body=`<div class="q">Who am I?</div><ol class="clues" id="clues"></ol><div class="row"><button id="bClue">Next clue (worth less)</button><span class="worth" id="worth"></span></div>`;
   if(cid==="court")body=`<div class="q">${it[1]}</div><p class="who">Say agree or disagree · quote at least one supporting scripture · say what it means for daily living.</p>`;
   if(cid==="tf")body=`<div class="q">True or false?<br><em>${it[1]}</em></div>`;
   const ans=cid==="verse"?`<b>${it[3]}</b><br>“${it[2]} <u>${it[3]}</u>${it[4]}” (${it[1]})`:cid==="who"?`<b>${it[2]}</b>`:`${it[2]}`;
   $("card").innerHTML=`<div class="cat"><span>${c.name} · Card ${k+1}</span><span>Lesson ${it[0]}: ${L[it[0]]}</span></div>
-   <p class="who">Playing: <b>${esc(S.names[S.cur])}</b></p>${S.did[S.cur].includes(cid)&&S.did[S.cur].length<4?`<p class="who" style="color:#ff9b8f"><b>Note:</b> this team has already played ${c.name}. Each team should play every category once. Close this card and choose another category.</p>`:""}${body}
+   <p class="who">Playing: <b>${esc(S.names[S.cur])}</b></p>${body}
    <div class="row"><button class="gold" id="bGo">Start timer</button><button id="bShow">Show answer</button><span class="timer" id="tmr">${fmt(left)}</span></div>
    <div class="ans" id="ans">${ans}</div>
    <div class="row"><button class="ok" id="bOk">Correct · +10</button><button class="no" id="bNo">Wrong · −5</button><button id="bX">Close without scoring</button></div>`;
   if(cid==="who")showClues();
   $("ov").classList.add("show");$("bGo").focus();
 }
-function showClues(){const it=open.c.items[open.k];$("clues").innerHTML=it[1].slice(0,clueN).map((t,i)=>`<li>Clue ${i+1}: ${t}</li>`).join("");const b=$("bClue");if(b)b.disabled=clueN>=4}
+const WORTH=[10,8,6,4];
+const worth=()=>open&&open.c.id==="who"?WORTH[clueN-1]:10;
+function showClues(){const it=open.c.items[open.k];$("clues").innerHTML=it[1].slice(0,clueN).map((t,i)=>`<li>Clue ${i+1}: ${t}</li>`).join("");const b=$("bClue");if(b)b.disabled=clueN>=4;const w=$("worth");if(w)w.textContent=`Now worth ${worth()} talents`;const ok=$("bOk");if(ok)ok.textContent=`Correct · +${worth()}`}
 function closeQ(){stopTimer();$("ov").classList.remove("show");open=null}
 let swapper=null;
 function award(v){
@@ -242,10 +257,10 @@ function showFinal(){
 function showRules(){panel(`<div class="sheet"><h2 class="cin" style="color:#f1d778;margin:0">How the game works · 30 minutes</h2>
 <ol><li>Four teams. Each team picks a captain and a name.</li>
 <li>Teams take turns. On its turn a team chooses <b>any of the four categories</b> and any numbered card in it.</li>
-<li>Over four rounds, <b>each team plays every category once</b> and chooses the order. That makes 16 turns.</li>
+<li>Over four rounds, <b>each team plays every category once</b> and chooses the order. Once a team has played a category, it is locked for that team for the rest of the game. That makes 16 turns.</li>
 <li><b>+10 talents</b> for a correct answer. <b>−5 talents</b> for a wrong answer or no answer when time runs out.</li>
 <li>Time limits: Finish the Verse 30s · True or False 20s · Who Am I? 60s · Courtroom 2 min (1 min to prepare, 1 min to plead).</li>
-<li><b>Who Am I?</b> The host reveals clues one by one. The team may answer at any clue but gets one guess only.</li>
+<li><b>Who Am I?</b> The host reveals clues one by one, and each extra clue makes the card worth less: answer after clue 1 = +10, clue 2 = +8, clue 3 = +6, clue 4 = +4. One guess only; a wrong guess loses 5.</li>
 <li><b>Courtroom:</b> the team must say agree or disagree and quote at least one supporting scripture (book and chapter). No scripture means no talents. The host is the judge. A sound, scripture-backed case wins +10; a wrong verdict or no scripture loses 5.</li>
 <li><b>Finish the Verse:</b> say the one missing key word, exactly as in the KJV.</li>
 <li><b>Hidden Swap Cards:</b> two cards in every category are secret Swap Cards. If a team answers one correctly, it may swap its whole talent total with any other team, or keep what it has. Nobody knows which cards they are until one is answered.</li>
@@ -270,7 +285,7 @@ document.addEventListener("click",e=>{
     case "bGo":startTimer();break;
     case "bShow":$("ans").classList.add("show");stopTimer();break;
     case "bClue":clueN=Math.min(4,clueN+1);showClues();break;
-    case "bOk":award(10);break;
+    case "bOk":award(worth());break;
     case "bNo":award(-5);break;
     case "bX":closeQ();break;
     case "bKeep":swapper=null;closeQ();if(S.turns===16)showFinal();break;

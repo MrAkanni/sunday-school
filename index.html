@@ -182,7 +182,7 @@ const fmt=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
 
 function renderTeams(){
   $("teams").innerHTML=S.names.map((n,i)=>`<div class="team${i===S.cur?" on":""}" data-t="${i}">
-    <div class="adj"><button data-adj="${i}" data-v="-5" aria-label="Minus 5">−5</button><button data-adj="${i}" data-v="10" aria-label="Plus 10">+10</button></div>
+    <div class="adj"><button data-adj="${i}" data-v="-10" aria-label="Minus 10 (correction)">−10</button><button data-adj="${i}" data-v="10" aria-label="Plus 10">+10</button></div>
     <input value="${esc(n)}" data-name="${i}" aria-label="Team ${i+1} name">
     <div class="score">${S.score[i]}<small>talents</small></div>
     <div class="done">${CATS.map(c=>`<span class="${S.did[i].includes(c.id)?"x":""}">${c.short}</span>`).join("")}</div></div>`).join("");
@@ -212,7 +212,7 @@ function openQ(cid,k){
    <p class="who">Playing: <b>${esc(S.names[S.cur])}</b></p>${body}
    <div class="row"><button class="gold" id="bGo">Start timer</button><button id="bShow">Show answer</button><span class="timer" id="tmr">${fmt(left)}</span></div>
    <div class="ans" id="ans">${ans}</div>
-   <div class="row"><button class="ok" id="bOk">Correct · +10</button><button class="no" id="bNo">Wrong · −5</button><button id="bX">Close without scoring</button></div>`;
+   <div class="row"><button class="ok" id="bOk">Correct · +10</button><button class="no" id="bNo">Wrong · 0</button><button id="bX">Close without scoring</button></div>`;
   if(cid==="who")showClues();
   $("ov").classList.add("show");$("bGo").focus();
 }
@@ -258,10 +258,10 @@ function showRules(){panel(`<div class="sheet"><h2 class="cin" style="color:#f1d
 <ol><li>Four teams. Each team picks a captain and a name.</li>
 <li>Teams take turns. On its turn a team chooses <b>any of the four categories</b> and any numbered card in it.</li>
 <li>Over four rounds, <b>each team plays every category once</b> and chooses the order. Once a team has played a category, it is locked for that team for the rest of the game. That makes 16 turns.</li>
-<li><b>+10 talents</b> for a correct answer. <b>−5 talents</b> for a wrong answer or no answer when time runs out.</li>
+<li><b>+10 talents</b> for a correct answer. A wrong answer, or no answer when time runs out, wins nothing. Teams never lose talents for a wrong answer.</li>
 <li>Time limits: Finish the Verse 30s · True or False 20s · Who Am I? 60s · Courtroom 2 min (1 min to prepare, 1 min to plead).</li>
-<li><b>Who Am I?</b> The host reveals clues one by one, and each extra clue makes the card worth less: answer after clue 1 = +10, clue 2 = +8, clue 3 = +6, clue 4 = +4. One guess only; a wrong guess loses 5.</li>
-<li><b>Courtroom:</b> the team must say agree or disagree and quote at least one supporting scripture (book and chapter). No scripture means no talents. The host is the judge. A sound, scripture-backed case wins +10; a wrong verdict or no scripture loses 5.</li>
+<li><b>Who Am I?</b> The host reveals clues one by one, and each extra clue makes the card worth less: answer after clue 1 = +10, clue 2 = +8, clue 3 = +6, clue 4 = +4. One guess only; a wrong guess wins nothing.</li>
+<li><b>Courtroom:</b> the team must say agree or disagree and quote at least one supporting scripture (book and chapter). No scripture means no talents. The host is the judge. A sound, scripture-backed case wins +10; a wrong verdict or no scripture wins nothing.</li>
 <li><b>Finish the Verse:</b> say the one missing key word, exactly as in the KJV.</li>
 <li><b>Hidden Swap Cards:</b> two cards in every category are secret Swap Cards. If a team answers one correctly, it may swap its whole talent total with any other team, or keep what it has. Nobody knows which cards they are until one is answered.</li>
 <li>Captains may not give the answer. Another team member must speak, so everyone takes part.</li>
@@ -277,7 +277,7 @@ function showSheet(){
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,.team");if(!b)return;
-  if(b.dataset.adj!==undefined){e.stopPropagation();const i=+b.dataset.adj;S.score[i]+=+b.dataset.v;render();return}
+  if(b.dataset.adj!==undefined){e.stopPropagation();const i=+b.dataset.adj;S.score[i]=Math.max(0,S.score[i]+(+b.dataset.v));render();return}
   if(b.classList.contains("team")&&!e.target.closest("input")){S.cur=+b.dataset.t;render();return}
   if(b.classList.contains("tile")&&!b.disabled){openQ(b.dataset.c,+b.dataset.k);return}
   if(b.dataset.swap!==undefined){doSwap(+b.dataset.swap);return}
@@ -286,7 +286,7 @@ document.addEventListener("click",e=>{
     case "bShow":$("ans").classList.add("show");stopTimer();break;
     case "bClue":clueN=Math.min(4,clueN+1);showClues();break;
     case "bOk":award(worth());break;
-    case "bNo":award(-5);break;
+    case "bNo":award(0);break;
     case "bX":closeQ();break;
     case "bKeep":swapper=null;closeQ();if(S.turns===16)showFinal();break;
     case "bRules":showRules();break;
